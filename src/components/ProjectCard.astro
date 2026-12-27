@@ -1,0 +1,43 @@
+---
+import Icon from './Icon.astro';
+import type { Project } from '../data/projects';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const hasLinks = Boolean(project.links && project.links.length > 0);
+---
+
+<article
+  class:list={['card', { 'card--sample': project.sample }]}
+  aria-label={`${project.title}${project.sample ? ' (sample project)' : ''}`}
+>
+  <div class="card-head">
+    <div class="card-title">
+      <span class="proj-logo"><Icon name={project.icon} size={14} /></span>
+      <h3>{project.title}</h3>
+    </div>
+    <span class="badge">{project.badge}</span>
+  </div>
+
+  <p>{project.description}</p>
+
+  <div class="card-foot">
+    <span class="stack">{project.stack.join(' · ')}</span>
+    {
+      hasLinks && project.links ? (
+        <span class="card-links">
+          {project.links.map((link) => (
+            <a href={link.href} target="_blank" rel="noopener noreferrer">
+              {link.label} <span aria-hidden="true">↗</span>
+            </a>
+          ))}
+        </span>
+      ) : (
+        <span class="soon">Case study soon</span>
+      )
+    }
+  </div>
+</article>

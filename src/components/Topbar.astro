@@ -1,0 +1,21 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+---
+
+<header class="topbar">
+  <span class="topbar-name">{site.name}</span>
+  <span class="topbar-right">
+    <span id="clock" aria-label="Current time in India">--:--:-- IST</span>
+    <button
+      id="theme-toggle"
+      class="icon-btn"
+      type="button"
+      aria-label="Switch to light theme"
+      title="Switch theme"
+    >
+      <span class="theme-icon theme-icon-moon"><Icon name="moon" size={14} /></span>
+      <span class="theme-icon theme-icon-sun"><Icon name="sun" size={15} /></span>
+    </button>
+  </span>
+</header>

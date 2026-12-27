@@ -1,0 +1,147 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Topbar from '../components/Topbar.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+import { projects } from '../data/projects';
+import { skills } from '../data/skills';
+
+const hasSkills = skills.some((group) => group.items.length > 0);
+const year = new Date().getFullYear();
+---
+
+<BaseLayout>
+  <div class="wrap" id="top">
+    <div class="dots" aria-hidden="true"></div>
+
+    <Topbar />
+
+    <main id="main-content">
+      <div class="hero">
+        <div class="orb" aria-hidden="true">
+          <span class="orb-moon"></span>
+          <span class="orb-sun"></span>
+        </div>
+
+        <h1>{site.name}</h1>
+        <p class="role">{site.role} · Class of {site.classOf}</p>
+
+        <div class="intro">
+          <p>
+            I'm a second-year B.Tech student in <strong>Artificial Intelligence &amp; Data Science</strong> (Class of {site.classOf}), learning to turn messy data into <span class="hl">simple, useful tools</span>.
+          </p>
+          <p>
+            Right now I'm strengthening my fundamentals by building small projects, writing down what I learn,
+            and getting comfortable with the gap between an idea and something that actually works.
+          </p>
+          <p>
+            Focus: <span class="hl">machine learning</span>, data analysis, and practical AI products.
+          </p>
+          <div class="status">
+            <span class="dot" aria-hidden="true"></span>
+            {site.status} · {site.location}
+          </div>
+        </div>
+      </div>
+
+      <section id="projects" aria-labelledby="projects-title">
+        <h2 class="sec-title" id="projects-title">Projects &amp; Explorations</h2>
+        <div class="cards">
+          {projects.map((project) => <ProjectCard project={project} />)}
+        </div>
+      </section>
+
+      <section id="education" aria-labelledby="education-title">
+        <h2 class="sec-title" id="education-title">Education</h2>
+        <div class="exp">
+          <div class="who">
+            <span class="exp-logo" aria-hidden="true">
+              <Icon name="graduation-cap" size={15} />
+            </span>
+            <div>
+              <h3>{site.education.degree}</h3>
+              <span class="sub">{site.education.standing}</span>
+            </div>
+          </div>
+          <div class="when">{site.education.when}</div>
+        </div>
+      </section>
+
+      {
+        hasSkills && (
+          <section id="skills" aria-labelledby="skills-title">
+            <h2 class="sec-title" id="skills-title">Technology &amp; Tools I Use</h2>
+            {skills
+              .filter((group) => group.items.length > 0)
+              .map((group) => (
+                <div class="skill-group">
+                  {group.label && <div class="skill-label">{group.label}</div>}
+                  <div class="tags">
+                    {group.items.map((skill) => (
+                      <span class="tag">
+                        {skill.icon ? (
+                          <img
+                            src={skill.icon}
+                            alt=""
+                            width="14"
+                            height="14"
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        ) : (
+                          <span class="tag-dot" aria-hidden="true"></span>
+                        )}
+                        {skill.name}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+          </section>
+        )
+      }
+
+      <section id="contact" aria-labelledby="contact-title">
+        <h2 class="sec-title" id="contact-title">Connect with Me</h2>
+        <div class="connect">
+          <a
+            href={site.github.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${site.github.label} (opens in a new tab)`}
+          >
+            <Icon name="github" size={15} />
+            {site.github.label}
+          </a>
+          <a
+            href={site.linkedin.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${site.linkedin.label} (opens in a new tab)`}
+          >
+            <Icon name="linkedin" size={15} />
+            {site.linkedin.label}
+          </a>
+          <a href={`mailto:${site.email}`} aria-label={`Email ${site.name}`}>
+            <Icon name="mail" size={16} />
+            Email
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <a class="switch" href="#top">Back to top <Icon name="arrow-up" size={14} /></a>
+      <span class="meta">© {year} {site.name}</span>
+    </footer>
+
+    <p class="credit">
+      <span>Design inspired by <a href={site.credit.url} target="_blank" rel="noopener noreferrer">{site.credit.label}</a></span>
+      <span class="sep" aria-hidden="true">/</span>
+      <span>Built with Astro</span>
+    </p>
+
+    <div class="dots bottom" aria-hidden="true"></div>
+  </div>
+</BaseLayout>

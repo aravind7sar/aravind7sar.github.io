@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Topbar from '../components/Topbar.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<BaseLayout
+  title="Page not found · S. Aravind"
+  description="The page you were looking for could not be found."
+  noindex
+>
+  <div class="wrap" id="top">
+    <div class="dots" aria-hidden="true"></div>
+
+    <Topbar />
+
+    <main id="main-content" class="not-found">
+      <p class="code">Error 404</p>
+      <h1>This page slipped off the grid.</h1>
+      <p class="lede">
+        The link may be broken, or the page may have moved. Head back to the homepage and pick up from
+        there.
+      </p>
+      <a class="switch" href="/">Back to homepage <Icon name="arrow-right" size={14} /></a>
+    </main>
+
+    <div class="dots bottom" aria-hidden="true"></div>
+  </div>
+</BaseLayout>

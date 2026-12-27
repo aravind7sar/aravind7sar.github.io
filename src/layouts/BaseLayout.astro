@@ -1,0 +1,182 @@
+---
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/global.css';
+import { site } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+}
+
+const { title = site.title, description = site.description, noindex = false } = Astro.props;
+
+const canonical = new URL('/', site.url).href;
+const ogImage = new URL('/og-image.png', site.url).href;
+
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  url: canonical,
+  email: `mailto:${site.email}`,
+  jobTitle: site.role,
+  description: site.description,
+  sameAs: [site.github.url, site.linkedin.url],
+};
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#12100d" />
+    <script is:inline>
+      (function () {
+        var theme = null;
+        try {
+          theme = localStorage.getItem('theme');
+        } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'light' ? '#faf8f4' : '#12100d');
+      })();
+    </script>
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={site.name} />
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow'} />
+    {!noindex && <link rel="canonical" href={canonical} />}
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {!noindex && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${site.name} — ${site.role}`} />
+    <meta property="og:locale" content="en_IN" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={`${site.name} — ${site.role}`} />
+
+    {!noindex && <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />}
+  </head>
+
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <slot />
+
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const toggle = document.getElementById('theme-toggle');
+        const clock = document.getElementById('clock');
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const colorQuery = window.matchMedia('(prefers-color-scheme: light)');
+
+        const storedTheme = () => {
+          try {
+            const value = localStorage.getItem('theme');
+            return value === 'light' || value === 'dark' ? value : null;
+          } catch {
+            return null;
+          }
+        };
+
+        const currentTheme = () => (root.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+
+        const syncThemeUI = () => {
+          const current = currentTheme();
+          const next = current === 'light' ? 'dark' : 'light';
+          if (metaTheme) {
+            metaTheme.setAttribute('content', current === 'light' ? '#faf8f4' : '#12100d');
+          }
+          if (toggle) {
+            toggle.setAttribute('aria-label', `Switch to ${next} theme`);
+            toggle.setAttribute('title', `Switch to ${next} theme`);
+          }
+        };
+
+        const setTheme = (theme, persist) => {
+          root.setAttribute('data-theme', theme);
+          syncThemeUI();
+          if (persist) {
+            try {
+              localStorage.setItem('theme', theme);
+            } catch {
+              /* Storage can be unavailable in private contexts — theme still changes. */
+            }
+          }
+        };
+
+        syncThemeUI();
+
+        if (toggle) {
+          toggle.addEventListener('click', () => {
+            const next = currentTheme() === 'light' ? 'dark' : 'light';
+            const commit = () => setTheme(next, true);
+
+            if (typeof document.startViewTransition !== 'function' || motionQuery.matches) {
+              commit();
+              return;
+            }
+
+            const rect = toggle.getBoundingClientRect();
+            const x = Math.round(rect.left + rect.width / 2);
+            const y = Math.round(rect.top + rect.height / 2);
+            const radius = Math.ceil(
+              Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))
+            );
+
+            root.style.setProperty('--vt-x', `${x}px`);
+            root.style.setProperty('--vt-y', `${y}px`);
+            root.style.setProperty('--vt-r', `${radius}px`);
+
+            try {
+              document.startViewTransition(commit);
+            } catch {
+              commit();
+            }
+          });
+        }
+
+        // Follow system theme changes until the visitor picks a theme explicitly.
+        colorQuery.addEventListener('change', (event) => {
+          if (storedTheme()) return;
+          setTheme(event.matches ? 'light' : 'dark', false);
+        });
+
+        if (clock) {
+          const formatter = new Intl.DateTimeFormat('en-GB', {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hourCycle: 'h23',
+            timeZone: 'Asia/Kolkata',
+          });
+          const tick = () => {
+            clock.textContent = `${formatter.format(new Date())} IST`;
+          };
+          tick();
+          window.setInterval(tick, 1000);
+        }
+      })();
+    </script>
+  </body>
+</html>
