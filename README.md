@@ -98,7 +98,3 @@ Repository setting: **Settings → Pages → Build and deployment → Source: De
 `public/.nojekyll` is included so GitHub Pages serves the `_astro/` assets correctly.
 
 If you use a different repository name, update `site` in `astro.config.mjs`, the canonical URL in `src/data/site.ts` and `src/layouts/BaseLayout.astro`, and `public/sitemap.xml` / `public/robots.txt`.
-
-## Design credit
-
-Layout and mood inspired by [Subrata Choudhury's portfolio](https://p4r1ch4y.github.io/). Built from scratch with original code, copy, icons, and assets.
